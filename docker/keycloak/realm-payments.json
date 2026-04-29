@@ -1,0 +1,97 @@
+{
+  "realm": "payments",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 7200,
+  "ssoSessionMaxLifespan": 36000,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": false,
+  "roles": {
+    "realm": [
+      { "name": "payment-write", "description": "Submit payments" },
+      { "name": "payment-read", "description": "Read payments" },
+      { "name": "wallet-read", "description": "Read wallet info" },
+      { "name": "ledger-read", "description": "Read ledger" },
+      { "name": "reconciliation-run", "description": "Trigger reconciliation" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "payments-client",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "payments-secret",
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "defaultClientScopes": ["roles", "profile", "email"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "load-client",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "load-client-secret",
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "defaultClientScopes": ["roles"],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Buyer",
+      "email": "alice@example.com",
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "realmRoles": ["payment-write", "payment-read"]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Merchant",
+      "email": "bob@example.com",
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "realmRoles": ["wallet-read", "ledger-read"]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ops",
+      "lastName": "Admin",
+      "email": "admin@example.com",
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "realmRoles": ["payment-write", "payment-read", "wallet-read", "ledger-read", "reconciliation-run"]
+    },
+    {
+      "username": "service-account-load-client",
+      "enabled": true,
+      "serviceAccountClientId": "load-client",
+      "realmRoles": ["payment-write", "payment-read"]
+    },
+    {
+      "username": "service-account-payments-client",
+      "enabled": true,
+      "serviceAccountClientId": "payments-client",
+      "realmRoles": ["payment-write", "payment-read", "wallet-read", "ledger-read", "reconciliation-run"]
+    }
+  ]
+}

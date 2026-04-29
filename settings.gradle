@@ -1,0 +1,10 @@
+rootProject.name = 'payment-system'
+
+include 'common'
+include 'payment-service'
+include 'payment-executor'
+include 'ledger-service'
+include 'wallet-service'
+include 'psp-mock'
+include 'reconciliation-service'
+include 'load-client'

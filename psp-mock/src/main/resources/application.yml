@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: psp-mock
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5436/psp}
+    username: ${DB_USERNAME:psp}
+    password: ${DB_PASSWORD:psp}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8085}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      instance: ${INSTANCE_ID:local}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+psp:
+  behavior:
+    success-rate: ${PSP_SUCCESS_RATE:0.95}
+    timeout-rate: ${PSP_TIMEOUT_RATE:0.02}
+    latency-ms-min: ${PSP_LATENCY_MS_MIN:20}
+    latency-ms-max: ${PSP_LATENCY_MS_MAX:200}
+
+logging:
+  level:
+    com.payments: INFO
+    org.hibernate.SQL: WARN

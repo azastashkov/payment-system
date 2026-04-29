@@ -1,0 +1,456 @@
+name: payment-system
+
+x-app-defaults: &app-defaults
+  restart: unless-stopped
+  networks:
+    - paynet
+  environment: &app-env
+    KAFKA_BOOTSTRAP: kafka:9092
+    OAUTH_JWK_SET_URI: http://keycloak:8080/realms/payments/protocol/openid-connect/certs
+
+services:
+  # --- Keycloak ---
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.5
+    container_name: keycloak
+    networks:
+      - paynet
+    ports:
+      - "8081:8080"
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  # --- Kafka (KRaft mode, no Zookeeper) ---
+  kafka:
+    image: confluentinc/cp-kafka:7.7.1
+    container_name: kafka
+    networks:
+      - paynet
+    ports:
+      - "9092:9092"
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_NODE_ID: 1
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://kafka:9092,CONTROLLER://kafka:29093,PLAINTEXT_HOST://0.0.0.0:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9094
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server kafka:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  kafka-init:
+    image: confluentinc/cp-kafka:7.7.1
+    container_name: kafka-init
+    networks:
+      - paynet
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        for t in payment-events:6 payment-orders:12 payment-orders-retry:6 payment-orders-dlq:3 \
+                 payment-results:12 payment-state-log:6 ledger-entries:6 wallet-updates:6 \
+                 reconciliation-reports:1; do
+          name="$${t%%:*}"
+          parts="$${t##*:}"
+          kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic "$$name" --partitions "$$parts" --replication-factor 1
+        done
+        echo 'topics ready'
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.8.0
+    container_name: kafka-exporter
+    networks:
+      - paynet
+    depends_on:
+      kafka:
+        condition: service_healthy
+    command: ["--kafka.server=kafka:9092"]
+    ports:
+      - "9308:9308"
+
+  # --- Postgres (one per service) ---
+  postgres-payment:
+    image: postgres:16-alpine
+    container_name: postgres-payment
+    networks: [paynet]
+    environment:
+      POSTGRES_DB: payment
+      POSTGRES_USER: payment
+      POSTGRES_PASSWORD: payment
+    volumes:
+      - postgres-payment-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment -d payment"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-executor:
+    image: postgres:16-alpine
+    container_name: postgres-executor
+    networks: [paynet]
+    environment:
+      POSTGRES_DB: executor
+      POSTGRES_USER: executor
+      POSTGRES_PASSWORD: executor
+    volumes:
+      - postgres-executor-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U executor -d executor"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-ledger:
+    image: postgres:16-alpine
+    container_name: postgres-ledger
+    networks: [paynet]
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+    volumes:
+      - postgres-ledger-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-wallet:
+    image: postgres:16-alpine
+    container_name: postgres-wallet
+    networks: [paynet]
+    environment:
+      POSTGRES_DB: wallet
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+    volumes:
+      - postgres-wallet-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wallet -d wallet"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-psp:
+    image: postgres:16-alpine
+    container_name: postgres-psp
+    networks: [paynet]
+    environment:
+      POSTGRES_DB: psp
+      POSTGRES_USER: psp
+      POSTGRES_PASSWORD: psp
+    volumes:
+      - postgres-psp-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U psp -d psp"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-reconciliation:
+    image: postgres:16-alpine
+    container_name: postgres-reconciliation
+    networks: [paynet]
+    environment:
+      POSTGRES_DB: reconciliation
+      POSTGRES_USER: reconciliation
+      POSTGRES_PASSWORD: reconciliation
+    volumes:
+      - postgres-reconciliation-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reconciliation -d reconciliation"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # --- Application services (2 replicas each) ---
+  payment-service-1: &payment-service
+    <<: *app-defaults
+    image: payment-system/payment-service:latest
+    build:
+      context: ../payment-service
+      dockerfile: Dockerfile
+    container_name: payment-service-1
+    depends_on:
+      postgres-payment: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+      keycloak: { condition: service_healthy }
+    environment:
+      <<: *app-env
+      INSTANCE_ID: payment-service-1
+      DB_URL: jdbc:postgresql://postgres-payment:5432/payment
+      DB_USERNAME: payment
+      DB_PASSWORD: payment
+
+  payment-service-2:
+    <<: *payment-service
+    container_name: payment-service-2
+    environment:
+      <<: *app-env
+      INSTANCE_ID: payment-service-2
+      DB_URL: jdbc:postgresql://postgres-payment:5432/payment
+      DB_USERNAME: payment
+      DB_PASSWORD: payment
+
+  payment-executor-1: &payment-executor
+    <<: *app-defaults
+    image: payment-system/payment-executor:latest
+    build:
+      context: ../payment-executor
+      dockerfile: Dockerfile
+    container_name: payment-executor-1
+    depends_on:
+      postgres-executor: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    environment:
+      <<: *app-env
+      INSTANCE_ID: payment-executor-1
+      DB_URL: jdbc:postgresql://postgres-executor:5432/executor
+      DB_USERNAME: executor
+      DB_PASSWORD: executor
+      PSP_BASE_URL: http://nginx/psp-internal
+
+  payment-executor-2:
+    <<: *payment-executor
+    container_name: payment-executor-2
+    environment:
+      <<: *app-env
+      INSTANCE_ID: payment-executor-2
+      DB_URL: jdbc:postgresql://postgres-executor:5432/executor
+      DB_USERNAME: executor
+      DB_PASSWORD: executor
+      PSP_BASE_URL: http://nginx/psp-internal
+
+  ledger-service-1: &ledger-service
+    <<: *app-defaults
+    image: payment-system/ledger-service:latest
+    build:
+      context: ../ledger-service
+      dockerfile: Dockerfile
+    container_name: ledger-service-1
+    depends_on:
+      postgres-ledger: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+      keycloak: { condition: service_healthy }
+    environment:
+      <<: *app-env
+      INSTANCE_ID: ledger-service-1
+      DB_URL: jdbc:postgresql://postgres-ledger:5432/ledger
+      DB_USERNAME: ledger
+      DB_PASSWORD: ledger
+
+  ledger-service-2:
+    <<: *ledger-service
+    container_name: ledger-service-2
+    environment:
+      <<: *app-env
+      INSTANCE_ID: ledger-service-2
+      DB_URL: jdbc:postgresql://postgres-ledger:5432/ledger
+      DB_USERNAME: ledger
+      DB_PASSWORD: ledger
+
+  wallet-service-1: &wallet-service
+    <<: *app-defaults
+    image: payment-system/wallet-service:latest
+    build:
+      context: ../wallet-service
+      dockerfile: Dockerfile
+    container_name: wallet-service-1
+    depends_on:
+      postgres-wallet: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+      keycloak: { condition: service_healthy }
+    environment:
+      <<: *app-env
+      INSTANCE_ID: wallet-service-1
+      DB_URL: jdbc:postgresql://postgres-wallet:5432/wallet
+      DB_USERNAME: wallet
+      DB_PASSWORD: wallet
+
+  wallet-service-2:
+    <<: *wallet-service
+    container_name: wallet-service-2
+    environment:
+      <<: *app-env
+      INSTANCE_ID: wallet-service-2
+      DB_URL: jdbc:postgresql://postgres-wallet:5432/wallet
+      DB_USERNAME: wallet
+      DB_PASSWORD: wallet
+
+  psp-mock-1: &psp-mock
+    <<: *app-defaults
+    image: payment-system/psp-mock:latest
+    build:
+      context: ../psp-mock
+      dockerfile: Dockerfile
+    container_name: psp-mock-1
+    depends_on:
+      postgres-psp: { condition: service_healthy }
+    environment:
+      <<: *app-env
+      INSTANCE_ID: psp-mock-1
+      DB_URL: jdbc:postgresql://postgres-psp:5432/psp
+      DB_USERNAME: psp
+      DB_PASSWORD: psp
+      PSP_SUCCESS_RATE: ${PSP_SUCCESS_RATE:-0.95}
+      PSP_TIMEOUT_RATE: ${PSP_TIMEOUT_RATE:-0.02}
+      PSP_LATENCY_MS_MIN: ${PSP_LATENCY_MS_MIN:-20}
+      PSP_LATENCY_MS_MAX: ${PSP_LATENCY_MS_MAX:-200}
+
+  psp-mock-2:
+    <<: *psp-mock
+    container_name: psp-mock-2
+    environment:
+      <<: *app-env
+      INSTANCE_ID: psp-mock-2
+      DB_URL: jdbc:postgresql://postgres-psp:5432/psp
+      DB_USERNAME: psp
+      DB_PASSWORD: psp
+      PSP_SUCCESS_RATE: ${PSP_SUCCESS_RATE:-0.95}
+      PSP_TIMEOUT_RATE: ${PSP_TIMEOUT_RATE:-0.02}
+      PSP_LATENCY_MS_MIN: ${PSP_LATENCY_MS_MIN:-20}
+      PSP_LATENCY_MS_MAX: ${PSP_LATENCY_MS_MAX:-200}
+
+  reconciliation-service-1: &reconciliation-service
+    <<: *app-defaults
+    image: payment-system/reconciliation-service:latest
+    build:
+      context: ../reconciliation-service
+      dockerfile: Dockerfile
+    container_name: reconciliation-service-1
+    depends_on:
+      postgres-reconciliation: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    environment:
+      <<: *app-env
+      INSTANCE_ID: reconciliation-service-1
+      DB_URL: jdbc:postgresql://postgres-reconciliation:5432/reconciliation
+      DB_USERNAME: reconciliation
+      DB_PASSWORD: reconciliation
+      PSP_BASE_URL: http://nginx/psp-internal
+
+  reconciliation-service-2:
+    <<: *reconciliation-service
+    container_name: reconciliation-service-2
+    environment:
+      <<: *app-env
+      INSTANCE_ID: reconciliation-service-2
+      DB_URL: jdbc:postgresql://postgres-reconciliation:5432/reconciliation
+      DB_USERNAME: reconciliation
+      DB_PASSWORD: reconciliation
+      PSP_BASE_URL: http://nginx/psp-internal
+
+  # --- Nginx LB ---
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nginx
+    networks: [paynet]
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - payment-service-1
+      - payment-service-2
+      - psp-mock-1
+      - psp-mock-2
+      - ledger-service-1
+      - wallet-service-1
+      - reconciliation-service-1
+
+  # --- Observability ---
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    container_name: prometheus
+    networks: [paynet]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: grafana
+    networks: [paynet]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+  # --- Load Test Client (test profile only) ---
+  load-client:
+    profiles: [test]
+    image: payment-system/load-client:latest
+    build:
+      context: ../load-client
+      dockerfile: Dockerfile
+    container_name: load-client
+    networks: [paynet]
+    ports:
+      - "8086:8086"
+    environment:
+      TARGET_URL: http://nginx:80
+      RPS: ${RPS:-100}
+      DURATION_SECONDS: ${DURATION_SECONDS:-60}
+      CONCURRENCY: ${CONCURRENCY:-50}
+      OAUTH_TOKEN_URL: http://keycloak:8080/realms/payments/protocol/openid-connect/token
+      OAUTH_CLIENT_ID: load-client
+      OAUTH_CLIENT_SECRET: load-client-secret
+      INSTANCE_ID: load-client
+
+networks:
+  paynet:
+    driver: bridge
+
+volumes:
+  postgres-payment-data:
+  postgres-executor-data:
+  postgres-ledger-data:
+  postgres-wallet-data:
+  postgres-psp-data:
+  postgres-reconciliation-data:
+  prometheus-data:
+  grafana-data:

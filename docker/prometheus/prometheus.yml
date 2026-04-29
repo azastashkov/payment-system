@@ -1,0 +1,59 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: payment-system
+
+scrape_configs:
+  - job_name: 'payment-service'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 'payment-service-1:8080'
+          - 'payment-service-2:8080'
+
+  - job_name: 'payment-executor'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 'payment-executor-1:8081'
+          - 'payment-executor-2:8081'
+
+  - job_name: 'ledger-service'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 'ledger-service-1:8082'
+          - 'ledger-service-2:8082'
+
+  - job_name: 'wallet-service'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 'wallet-service-1:8083'
+          - 'wallet-service-2:8083'
+
+  - job_name: 'reconciliation-service'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 'reconciliation-service-1:8084'
+          - 'reconciliation-service-2:8084'
+
+  - job_name: 'psp-mock'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 'psp-mock-1:8085'
+          - 'psp-mock-2:8085'
+
+  - job_name: 'load-client'
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 'load-client:8086'
+
+  - job_name: 'kafka-exporter'
+    static_configs:
+      - targets:
+          - 'kafka-exporter:9308'
