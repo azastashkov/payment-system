@@ -1,205 +1,218 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-04-28T17:00:00.000Z" agent="payment-system" version="24.7.0">
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.1 Chrome/142.0.7444.265 Electron/39.8.0 Safari/537.36" version="29.6.1">
   <diagram name="Payment System Architecture" id="payment-system-arch">
-    <mxGraphModel dx="1422" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="2066" dy="1119" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1100" math="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-
-        <!-- Clients lane -->
-        <mxCell id="client" value="Client / Browser" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="client" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Client / Browser" vertex="1">
+          <mxGeometry height="60" width="160" x="110" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="loadclient" value="load-client&#10;(Spring Boot CLI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="220" y="40" width="160" height="60" as="geometry"/>
+        <mxCell id="loadclient" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="load-client&#xa;(Spring Boot CLI)" vertex="1">
+          <mxGeometry height="60" width="160" x="290" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="keycloak" value="Keycloak&#10;(OAuth2 / JWKS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="1280" y="40" width="160" height="60" as="geometry"/>
+        <mxCell id="keycloak" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Keycloak&#xa;(OAuth2 / JWKS)" vertex="1">
+          <mxGeometry height="60" width="160" x="1230" y="50" as="geometry" />
         </mxCell>
-
-        <!-- LB -->
-        <mxCell id="nginx" value="Nginx (HTTP LB)&#10;:8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-          <mxGeometry x="120" y="160" width="200" height="60" as="geometry"/>
+        <mxCell id="nginx" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Nginx (HTTP LB)&#xa;:8080" vertex="1">
+          <mxGeometry height="60" width="200" x="190" y="170" as="geometry" />
         </mxCell>
-
-        <!-- Payment Service replicas -->
-        <mxCell id="ps1" value="payment-service-1&#10;:8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="40" y="280" width="180" height="60" as="geometry"/>
+        <mxCell id="ps1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="payment-service-1&#xa;:8080" vertex="1">
+          <mxGeometry height="60" width="180" x="110" y="260" as="geometry" />
         </mxCell>
-        <mxCell id="ps2" value="payment-service-2&#10;:8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="240" y="280" width="180" height="60" as="geometry"/>
+        <mxCell id="ps2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="payment-service-2&#xa;:8080" vertex="1">
+          <mxGeometry height="60" width="180" x="310" y="260" as="geometry" />
         </mxCell>
-        <mxCell id="postgres-payment" value="postgres-payment" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="100" y="380" width="160" height="80" as="geometry"/>
+        <mxCell id="postgres-payment" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="postgres-payment" vertex="1">
+          <mxGeometry height="80" width="160" x="320" y="380" as="geometry" />
         </mxCell>
-
-        <!-- Kafka cluster -->
-        <mxCell id="kafka-cluster" value="Kafka (KRaft)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" vertex="1" parent="1">
-          <mxGeometry x="500" y="160" width="380" height="540" as="geometry"/>
+        <mxCell id="kafka-cluster" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;" value="Kafka (KRaft)" vertex="1">
+          <mxGeometry height="540" width="380" x="570" y="170" as="geometry" />
         </mxCell>
-        <mxCell id="topic-events" value="payment-events" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" vertex="1" parent="1">
-          <mxGeometry x="520" y="200" width="160" height="40" as="geometry"/>
+        <mxCell id="topic-events" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" value="payment-events" vertex="1">
+          <mxGeometry height="40" width="160" x="590" y="210" as="geometry" />
         </mxCell>
-        <mxCell id="topic-orders" value="payment-orders" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" vertex="1" parent="1">
-          <mxGeometry x="520" y="260" width="160" height="40" as="geometry"/>
+        <mxCell id="topic-orders" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" value="payment-orders" vertex="1">
+          <mxGeometry height="40" width="160" x="590" y="270" as="geometry" />
         </mxCell>
-        <mxCell id="topic-orders-retry" value="payment-orders-retry" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-          <mxGeometry x="520" y="320" width="160" height="40" as="geometry"/>
+        <mxCell id="topic-orders-retry" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="payment-orders-retry" vertex="1">
+          <mxGeometry height="40" width="160" x="770" y="330" as="geometry" />
         </mxCell>
-        <mxCell id="topic-orders-dlq" value="payment-orders-dlq" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-          <mxGeometry x="520" y="380" width="160" height="40" as="geometry"/>
+        <mxCell id="topic-orders-dlq" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="payment-orders-dlq" vertex="1">
+          <mxGeometry height="40" width="160" x="590" y="390" as="geometry" />
         </mxCell>
-        <mxCell id="topic-results" value="payment-results" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-          <mxGeometry x="520" y="440" width="160" height="40" as="geometry"/>
+        <mxCell id="topic-results" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="payment-results" vertex="1">
+          <mxGeometry height="40" width="160" x="590" y="450" as="geometry" />
         </mxCell>
-        <mxCell id="topic-statelog" value="payment-state-log" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" vertex="1" parent="1">
-          <mxGeometry x="520" y="500" width="160" height="40" as="geometry"/>
+        <mxCell id="topic-statelog" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" value="payment-state-log" vertex="1">
+          <mxGeometry height="40" width="160" x="590" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="topic-ledger" value="ledger-entries" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" vertex="1" parent="1">
-          <mxGeometry x="700" y="200" width="160" height="40" as="geometry"/>
+        <mxCell id="topic-ledger" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" value="ledger-entries" vertex="1">
+          <mxGeometry height="40" width="160" x="770" y="210" as="geometry" />
         </mxCell>
-        <mxCell id="topic-wallet" value="wallet-updates" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" vertex="1" parent="1">
-          <mxGeometry x="700" y="260" width="160" height="40" as="geometry"/>
+        <mxCell id="topic-wallet" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" value="wallet-updates" vertex="1">
+          <mxGeometry height="40" width="160" x="770" y="450" as="geometry" />
         </mxCell>
-        <mxCell id="topic-recon" value="reconciliation-reports" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" vertex="1" parent="1">
-          <mxGeometry x="700" y="320" width="160" height="40" as="geometry"/>
+        <mxCell id="topic-recon" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666;" value="reconciliation-reports" vertex="1">
+          <mxGeometry height="40" width="160" x="770" y="390" as="geometry" />
         </mxCell>
-
-        <!-- Payment Executor -->
-        <mxCell id="pe1" value="payment-executor-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="940" y="280" width="180" height="60" as="geometry"/>
+        <mxCell id="pe1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="payment-executor-1" vertex="1">
+          <mxGeometry height="60" width="180" x="1010" y="290" as="geometry" />
         </mxCell>
-        <mxCell id="pe2" value="payment-executor-2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="1140" y="280" width="180" height="60" as="geometry"/>
+        <mxCell id="pe2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="payment-executor-2" vertex="1">
+          <mxGeometry height="60" width="180" x="1210" y="290" as="geometry" />
         </mxCell>
-        <mxCell id="postgres-executor" value="postgres-executor" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="990" y="380" width="160" height="60" as="geometry"/>
+        <mxCell id="postgres-executor" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="postgres-executor" vertex="1">
+          <mxGeometry height="60" width="160" x="1170" y="390" as="geometry" />
         </mxCell>
-
-        <!-- PSP -->
-        <mxCell id="psp1" value="psp-mock-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
-          <mxGeometry x="940" y="500" width="180" height="50" as="geometry"/>
+        <mxCell id="psp1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="psp-mock-1" vertex="1">
+          <mxGeometry height="50" width="180" x="1010" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="psp2" value="psp-mock-2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
-          <mxGeometry x="1140" y="500" width="180" height="50" as="geometry"/>
+        <mxCell id="psp2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="psp-mock-2" vertex="1">
+          <mxGeometry height="50" width="180" x="1210" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="postgres-psp" value="postgres-psp" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="990" y="580" width="160" height="60" as="geometry"/>
+        <mxCell id="postgres-psp" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="postgres-psp" vertex="1">
+          <mxGeometry height="60" width="160" x="1170" y="590" as="geometry" />
         </mxCell>
-
-        <!-- Ledger / Wallet / Reconciliation -->
-        <mxCell id="ls1" value="ledger-service-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="40" y="500" width="180" height="50" as="geometry"/>
+        <mxCell id="ls1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="ledger-service-1" vertex="1">
+          <mxGeometry height="50" width="180" x="110" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="ls2" value="ledger-service-2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="240" y="500" width="180" height="50" as="geometry"/>
+        <mxCell id="ls2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="ledger-service-2" vertex="1">
+          <mxGeometry height="50" width="180" x="310" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="postgres-ledger" value="postgres-ledger" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="100" y="580" width="160" height="60" as="geometry"/>
+        <mxCell id="postgres-ledger" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="postgres-ledger" vertex="1">
+          <mxGeometry height="60" width="160" x="320" y="590" as="geometry" />
         </mxCell>
-
-        <mxCell id="ws1" value="wallet-service-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="40" y="660" width="180" height="50" as="geometry"/>
+        <mxCell id="ws1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="wallet-service-1" vertex="1">
+          <mxGeometry height="50" width="180" x="110" y="670" as="geometry" />
         </mxCell>
-        <mxCell id="ws2" value="wallet-service-2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="240" y="660" width="180" height="50" as="geometry"/>
+        <mxCell id="ws2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="wallet-service-2" vertex="1">
+          <mxGeometry height="50" width="180" x="310" y="670" as="geometry" />
         </mxCell>
-        <mxCell id="postgres-wallet" value="postgres-wallet" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="100" y="740" width="160" height="60" as="geometry"/>
+        <mxCell id="postgres-wallet" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="postgres-wallet" vertex="1">
+          <mxGeometry height="60" width="160" x="170" y="750" as="geometry" />
         </mxCell>
-
-        <mxCell id="rs1" value="reconciliation-service-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="940" y="660" width="180" height="50" as="geometry"/>
+        <mxCell id="rs1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="reconciliation-service-1" vertex="1">
+          <mxGeometry height="50" width="180" x="1010" y="670" as="geometry" />
         </mxCell>
-        <mxCell id="rs2" value="reconciliation-service-2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="1140" y="660" width="180" height="50" as="geometry"/>
+        <mxCell id="rs2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="reconciliation-service-2" vertex="1">
+          <mxGeometry height="50" width="180" x="1210" y="670" as="geometry" />
         </mxCell>
-        <mxCell id="postgres-recon" value="postgres-reconciliation" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-          <mxGeometry x="990" y="740" width="180" height="60" as="geometry"/>
+        <mxCell id="postgres-recon" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="postgres-reconciliation" vertex="1">
+          <mxGeometry height="60" width="180" x="1060" y="750" as="geometry" />
         </mxCell>
-
-        <!-- Observability -->
-        <mxCell id="prometheus" value="Prometheus&#10;:9090" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fad9d5;strokeColor=#ae4132;" vertex="1" parent="1">
-          <mxGeometry x="490" y="850" width="180" height="50" as="geometry"/>
+        <mxCell id="prometheus" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fad9d5;strokeColor=#ae4132;" value="Prometheus&#xa;:9090" vertex="1">
+          <mxGeometry height="50" width="180" x="670" y="930" as="geometry" />
         </mxCell>
-        <mxCell id="grafana" value="Grafana&#10;:3000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fad9d5;strokeColor=#ae4132;" vertex="1" parent="1">
-          <mxGeometry x="690" y="850" width="180" height="50" as="geometry"/>
+        <mxCell id="grafana" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fad9d5;strokeColor=#ae4132;" value="Grafana&#xa;:3000" vertex="1">
+          <mxGeometry height="50" width="180" x="530" y="840" as="geometry" />
         </mxCell>
-        <mxCell id="kafka-exp" value="kafka-exporter&#10;:9308" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fad9d5;strokeColor=#ae4132;" vertex="1" parent="1">
-          <mxGeometry x="890" y="850" width="180" height="50" as="geometry"/>
+        <mxCell id="kafka-exp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fad9d5;strokeColor=#ae4132;" value="kafka-exporter&#xa;:9308" vertex="1">
+          <mxGeometry height="50" width="180" x="810" y="840" as="geometry" />
         </mxCell>
-
-        <!-- Edges -->
-        <mxCell id="e1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="client" target="nginx">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e1" edge="1" parent="1" source="client" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="nginx">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="loadclient" target="nginx">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e2" edge="1" parent="1" source="loadclient" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="nginx">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" parent="1" source="loadclient" target="keycloak">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e3" edge="1" parent="1" source="loadclient" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;" target="keycloak">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="nginx" target="ps1">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e4" edge="1" parent="1" source="nginx" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="ps1">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="nginx" target="ps2">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e5" edge="1" parent="1" source="nginx" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="ps2">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e6" value="POST /payments" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ps1" target="topic-orders">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e6" edge="1" parent="1" source="ps1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" target="topic-orders" value="POST /payments">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="245" y="340" />
+              <mxPoint x="530" y="340" />
+              <mxPoint x="530" y="290" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e7" value="consume" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="topic-orders" target="pe1">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e7" edge="1" parent="1" source="topic-orders" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="pe1" value="consume">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" value="HTTP" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="pe1" target="psp1">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e8" edge="1" parent="1" source="pe1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="psp1" value="HTTP">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" value="produce" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="pe1" target="topic-results">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e9" edge="1" parent="1" source="pe1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="topic-results" value="produce">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="320" />
+              <mxPoint x="760" y="470" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e10" value="retry" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" parent="1" source="pe1" target="topic-orders-retry">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e10" edge="1" parent="1" source="pe1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;" target="topic-orders-retry" value="retry">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e11" value="DLQ" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" parent="1" source="pe1" target="topic-orders-dlq">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e11" edge="1" parent="1" source="pe1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" target="topic-orders-dlq" value="DLQ">
+          <mxGeometry relative="1" x="-0.4588" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1055" y="380" />
+              <mxPoint x="670" y="380" />
+            </Array>
+            <mxPoint x="1000" y="330" as="sourcePoint" />
+            <mxPoint x="660" y="400" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e12" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="topic-results" target="ls1">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e12" edge="1" parent="1" source="topic-results" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="ls1">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e13" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="topic-results" target="ws1">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e13" edge="1" parent="1" source="topic-results" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="ws1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="470" />
+              <mxPoint x="70" y="695" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e14" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="topic-results" target="ps1">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e14" edge="1" parent="1" source="topic-results" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="ps1">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e15" value="periodic diff" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" parent="1" source="rs1" target="psp1">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e15" edge="1" parent="1" source="rs1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;" target="psp1" value="periodic diff">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e16" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ps1" target="postgres-payment">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e16" edge="1" parent="1" source="ps1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="postgres-payment">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="200" y="370" />
+              <mxPoint x="400" y="370" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e17" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ls1" target="postgres-ledger">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e17" edge="1" parent="1" source="ls1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="postgres-ledger">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="570" as="sourcePoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e18" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ws1" target="postgres-wallet">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e18" edge="1" parent="1" source="ws1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="postgres-wallet">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e19" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="pe1" target="postgres-executor">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e19" edge="1" parent="1" source="pe1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="postgres-executor">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e20" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="psp1" target="postgres-psp">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e20" edge="1" parent="1" source="psp1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="postgres-psp">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e21" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="rs1" target="postgres-recon">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e21" edge="1" parent="1" source="rs1" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;" target="postgres-recon">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e22" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" parent="1" source="prometheus" target="grafana">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e22" edge="1" parent="1" source="prometheus" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="grafana">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="955" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e23" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;" edge="1" parent="1" source="prometheus" target="kafka-exp">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="e23" edge="1" parent="1" source="prometheus" style="endArrow=classic;edgeStyle=orthogonalEdgeStyle;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="kafka-exp">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
       </root>
     </mxGraphModel>
   </diagram>
